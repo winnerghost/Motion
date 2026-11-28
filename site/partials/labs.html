@@ -1,0 +1,49 @@
+      <section class="section labs" id="labs" data-chapter="03|Labs">
+        <div class="labs__head">
+          <div>
+            <p class="label section__label" data-reveal>03 &mdash; Labs</p>
+            <h2 class="h2" data-split>Try it <em>yourself.</em></h2>
+          </div>
+          <p class="labs__intro" data-reveal>Every film comes with an experiment you can run right here. Nothing you do leaves your device.</p>
+        </div>
+        <div class="labs__grid">
+          <article class="lab lab--voice" data-reveal>
+            <header class="lab__head">
+              <span class="label">Lab 01 &middot; From film No. 003</span>
+              <h3>Your two voices</h3>
+              <p>Record a few seconds of yourself. Then hear it the way you do, and the way everyone else does.</p>
+            </header>
+            <div class="voice">
+              <canvas class="voice__viz" width="720" height="240" aria-hidden="true"></canvas>
+              <button class="voice__rec" aria-label="Record your voice">
+                <svg class="voice__ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" /><circle class="voice__prog" cx="60" cy="60" r="56" /></svg>
+                <span class="voice__dot"></span>
+              </button>
+              <p class="voice__status">Tap to record (up to 4 seconds)</p>
+              <button class="voice__alt link link--line">No mic? Use Pip&rsquo;s voice</button>
+              <div class="voice__play" hidden>
+                <button class="vbtn" data-mode="head"><i></i>In your head</button>
+                <button class="vbtn" data-mode="air"><i></i>What others hear</button>
+              </div>
+              <p class="voice__note label">Simulated with filters. Your recording never leaves this page.</p>
+            </div>
+          </article>
+          <article class="lab lab--tickle" data-reveal>
+            <header class="lab__head">
+              <span class="label">Lab 02 &middot; From film No. 001</span>
+              <h3>The tickle delay</h3>
+              <p>Tap the pad and the light answers your touch. Add a fraction of a second of delay and notice how it stops feeling like yours.</p>
+            </header>
+            <div class="pad" role="button" tabindex="0" aria-label="Tap pad"><span class="pad__hint label">Tap anywhere</span></div>
+            <div class="delay">
+              <label class="label" for="delay">Robot delay</label>
+              <input id="delay" type="range" min="0" max="300" step="10" value="0" />
+              <output class="delay__val" for="delay">0 ms</output>
+            </div>
+            <div class="feel">
+              <div class="feel__bar"><i></i></div>
+              <div class="feel__ends label"><span>Brain predicts it</span><span>Brain is surprised</span></div>
+            </div>
+          </article>
+        </div>
+      </section>

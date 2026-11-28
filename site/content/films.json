@@ -1,0 +1,303 @@
+{
+  "_readme": "Single source of truth for the website. Add a film here (newest first) and run `npm run build`: the home reel, films archive, film page, question index and menu all update. 'release' is the drop time (UTC); before it the film shows as coming soon.",
+  "films": [
+    {
+      "id": "ep007",
+      "no": "005",
+      "slug": "why-do-fingers-wrinkle-in-water",
+      "title": "Why do fingers wrinkle in water?",
+      "field": "Physiology",
+      "dur": "0:36",
+      "release": "2026-11-29T07:30:00Z",
+      "short": "Not because water soaks in. Your nerves shrink the blood vessels in your fingertips, and the skin folds up. The wrinkles might even help you grip.",
+      "sections": [
+        {
+          "h": "It’s your nervous system",
+          "p": [
+            "After about five minutes in water, your sympathetic nerves tell the blood vessels under your fingertips to narrow. The soft pulp under the skin loses volume, but the skin on top stays the same size, so it buckles into folds.",
+            "That makes pruney fingers an active response, not a soggy accident."
+          ]
+        },
+        {
+          "h": "The nerve test",
+          "p": [
+            "Back in the 1930s, doctors noticed that fingers with damaged nerves don’t wrinkle in water at all. Today the “wrinkle test” is still used as a simple check of nerve function in the hand."
+          ]
+        },
+        {
+          "h": "Built-in rain tyres?",
+          "p": [
+            "Why would your body do this on purpose? One idea is grip. In a 2013 experiment, people with wrinkled fingers moved wet marbles and weights faster than people with smooth fingers. The folds may channel water away, like the treads on a tyre.",
+            "Scientists are still testing it: not every study has found the same advantage."
+          ]
+        }
+      ],
+      "try": "Next time you’re in the bath, check the time: most people start to see wrinkles after about five minutes in warm water.",
+      "sources": [
+        "Kareklas, Nettle & Smulders (2013). Water-induced finger wrinkles improve handling of wet objects. Biology Letters",
+        "Changizi et al. (2011). Are wet-induced wrinkled fingers primate rain treads? Brain, Behavior and Evolution",
+        "Haseleu et al. (2014). Water-induced finger wrinkles do not affect touch acuity or dexterity in handling wet objects. PLOS ONE",
+        "Wilder-Smith & Chow (2003). Water-immersion wrinkling as a test of sympathetic nerve function"
+      ]
+    },
+    {
+      "id": "ep008",
+      "no": "006",
+      "slug": "pinch-your-nose-and-try-to-hum",
+      "title": "Pinch your nose and try to hum",
+      "question": "Why can’t you hum with your nose pinched?",
+      "field": "Physiology",
+      "dur": "0:36",
+      "release": "2026-11-28T14:15:00Z",
+      "short": "Your hum needs air flowing past your vocal folds, and with your mouth shut the only exit is your nose. Block it, and the hum stops within a second or two.",
+      "sections": [
+        {
+          "h": "No airflow, no buzz",
+          "p": [
+            "Humming is your voice with the mouth closed. Your vocal folds, two small bands of tissue in your larynx, only vibrate while air is pushed up from your lungs and squeezes between them. That flow is what makes them buzz.",
+            "With your lips sealed, that air has exactly one way out: up behind the soft palate and out through your nose. That is why every “mmm” you have ever made came out of your nose."
+          ]
+        },
+        {
+          "h": "What pinching does",
+          "p": [
+            "Pinch your nostrils and the airway above your vocal folds becomes a sealed bag. For a second or two the hum survives while air fills your mouth and throat and your cheeks puff out a little.",
+            "Then the pressure above the folds rises until it matches the pressure from your lungs. With no pressure difference, the air stops moving, and the folds stop vibrating. Let go of your nose and the flow, and the hum, come straight back."
+          ]
+        },
+        {
+          "h": "Why it matters",
+          "p": [
+            "The same physics explains why humming is hard with a badly blocked nose, and why the sounds m, n and ng all go silent if you hold your nose while saying them."
+          ]
+        }
+      ],
+      "try": "Pinch your nose, close your mouth and hum. Count how many seconds it lasts. Then try the Hum-o-meter in the Labs to measure it.",
+      "lab": "hum",
+      "sources": [
+        "Titze, I. R. Principles of Voice Production (phonation needs a pressure drop across the glottis)",
+        "Ladefoged & Johnson. A Course in Phonetics (nasal consonants and the velum)"
+      ]
+    },
+    {
+      "id": "ep006",
+      "no": "004",
+      "slug": "are-bananas-radioactive",
+      "title": "Are bananas radioactive?",
+      "field": "Physics",
+      "dur": "0:36",
+      "short": "A little. About 15 atoms decay inside a banana every second. The twist: thousands decay inside you.",
+      "sections": [
+        {
+          "h": "Blame the potassium",
+          "p": [
+            "Bananas are rich in potassium, and about 1 in every 8,500 potassium atoms is potassium-40, which is naturally radioactive. In a typical banana that works out to roughly 15 decays every second.",
+            "Truckloads of bananas have even set off the radiation scanners at ports and border crossings, along with cat litter and ceramic tiles."
+          ]
+        },
+        {
+          "h": "Should you panic?",
+          "p": [
+            "No. Eating a banana gives you a tiny dose, often quoted as about 0.1 microsieverts. A single day of normal life, from the ground, the air and space, gives you dozens of bananas’ worth.",
+            "Your body also keeps its potassium level steady, so eating more bananas doesn’t build radioactivity up."
+          ]
+        },
+        {
+          "h": "You’re more radioactive",
+          "p": [
+            "Your own body contains potassium-40 and carbon-14. Together they produce several thousand decays inside you every second. So really, the banana should be scared of you."
+          ]
+        }
+      ],
+      "sources": [
+        "U.S. EPA: Radioactivity in food",
+        "Health Physics Society: Ask the Experts, bananas and radiation",
+        "Radiation portal monitor nuisance-alarm reports (bananas, cat litter, ceramics)"
+      ]
+    },
+    {
+      "id": "ep005",
+      "no": "R01",
+      "kind": "reply",
+      "slug": "what-if-you-had-no-head",
+      "title": "What if you had no head?",
+      "field": "Acoustics",
+      "dur": "0:38",
+      "reply": {
+        "user": "en.zai",
+        "text": "What if I don't have a head?"
+      },
+      "short": "You’d still have a voice, sort of. It starts in your neck as a buzz. Your head is what shapes that buzz into words.",
+      "sections": [
+        {
+          "h": "Problem one: hearing",
+          "p": [
+            "Your ears live in your head, so without one you would hear nothing at all. For science, we stuck a microphone on top."
+          ]
+        },
+        {
+          "h": "Your voice starts in your neck",
+          "p": [
+            "Sound doesn’t begin in your mouth. Two tiny vocal folds in your larynx, in your neck, buzz more than a hundred times a second as air from your lungs passes through them. On their own they make a flat, kazoo-like buzz.",
+            "Your throat, mouth, tongue, lips and nose then filter that buzz, boosting some frequencies and cutting others. That shaping is what turns a buzz into vowels, consonants and words."
+          ]
+        },
+        {
+          "h": "So, no head?",
+          "p": [
+            "You’d be a buzzing kazoo that nobody could understand, including you, because you’d have no ears to hear it."
+          ]
+        }
+      ],
+      "sources": [
+        "Fant, G. (1960). Acoustic Theory of Speech Production (the source–filter model)",
+        "Titze, I. R. Principles of Voice Production"
+      ]
+    },
+    {
+      "id": "ep004",
+      "no": "003",
+      "slug": "why-does-your-voice-sound-different-in-recordings",
+      "title": "Why does your voice sound different in recordings?",
+      "field": "Acoustics",
+      "dur": "0:35",
+      "short": "You hear yourself twice: through the air and through the bones of your skull. A recording only captures the air part, which is what everyone else hears.",
+      "sections": [
+        {
+          "h": "Two paths to your ear",
+          "p": [
+            "When you speak, sound reaches your inner ear through the air around you, and also as vibrations travelling through your skull. Bone conduction favours low frequencies, so your own voice sounds deeper and fuller to you.",
+            "Everyone else only gets the air-conducted version. So does a microphone."
+          ]
+        },
+        {
+          "h": "Why it feels so weird",
+          "p": [
+            "The recording isn’t wrong; it’s just missing the bass your skull adds. Because it doesn’t match the voice you’ve heard all your life, it can feel thin or strange.",
+            "In one study, people rated their own recorded voice as more attractive when they didn’t realise it was theirs."
+          ]
+        }
+      ],
+      "try": "Plug your ears with your fingers and talk: you’ll hear mostly the bone-conducted voice. Then try Lab 01 to hear both versions of your own voice.",
+      "lab": "voice",
+      "sources": [
+        "von Békésy, G. (1949). The structure of the middle ear and the hearing of one’s own voice by bone conduction. JASA",
+        "Hughes & Harrison (2013). I like my voice better: self-enhancement bias in perceptions of voice attractiveness. Perception"
+      ]
+    },
+    {
+      "id": "ep002",
+      "no": "002",
+      "kind": "reply",
+      "slug": "can-you-tickle-your-own-foot",
+      "title": "Can you tickle your own foot?",
+      "field": "Neuroscience",
+      "dur": "0:29",
+      "reply": {
+        "user": "mrkyyyyo",
+        "text": "Bro i can tickle my own foot 😂"
+      },
+      "short": "Partly. The light, itchy tickle can sneak through. The laughing kind, you can’t do to yourself.",
+      "sections": [
+        {
+          "h": "Two kinds of tickle",
+          "p": [
+            "Scientists have split tickling into two types since 1897. Knismesis is the light, itchy, feather-on-skin feeling. Gargalesis is the heavy tickle that makes you laugh until you can’t breathe."
+          ]
+        },
+        {
+          "h": "Why the foot is special",
+          "p": [
+            "Your brain predicts the touch of your own movements and turns it down, but it doesn’t switch it off completely. The soles of your feet are packed with sensitive nerve endings, so some of the light, itchy kind sneaks through.",
+            "The laughing kind needs surprise, and your brain always sees your own hand coming."
+          ]
+        }
+      ],
+      "sources": [
+        "Hall & Allin (1897). The psychology of tickling, laughing, and the comic. American Journal of Psychology",
+        "Blakemore, Wolpert & Frith (1998). Central cancellation of self-produced tickle sensation. Nature Neuroscience"
+      ]
+    },
+    {
+      "id": "ep001",
+      "no": "001",
+      "slug": "why-cant-you-tickle-yourself",
+      "title": "Why can’t you tickle yourself?",
+      "field": "Neuroscience",
+      "dur": "0:42",
+      "short": "Your brain predicts the touch of your own movements and turns it down, so there’s no surprise left to tickle.",
+      "sections": [
+        {
+          "h": "Your brain sees it coming",
+          "p": [
+            "Every time you move, your brain sends a copy of the command to the cerebellum, which predicts exactly what that movement should feel like. When the touch arrives, the predicted part is cancelled out. Researchers call it sensory attenuation."
+          ]
+        },
+        {
+          "h": "The robot experiment",
+          "p": [
+            "Neuroscientists at University College London had people move a handle that made a robot stroke their palm. When the robot copied the movement instantly, it felt like self-touch. Add a delay of a fraction of a second, or change the direction, and it became more ticklish, because the prediction no longer matched."
+          ]
+        },
+        {
+          "h": "Why it’s useful",
+          "p": [
+            "Turning down the feeling of your own touch keeps your attention free for touches you didn’t cause, like a spider walking up your arm."
+          ]
+        }
+      ],
+      "try": "Lab 02 lets you feel the delay: tap the pad and slowly add “robot delay”.",
+      "lab": "tickle",
+      "sources": [
+        "Blakemore, Wolpert & Frith (1998). Central cancellation of self-produced tickle sensation. Nature Neuroscience",
+        "Blakemore, Frith & Wolpert (1999). Spatio-temporal prediction modulates the perception of self-produced stimuli. Journal of Cognitive Neuroscience"
+      ]
+    }
+  ],
+  "longform": [
+    {
+      "id": "lf01",
+      "no": "L01",
+      "slug": "10-myths-you-still-believe",
+      "title": "10 myths you still believe",
+      "field": "Long-form",
+      "dur": "4:31",
+      "media": "/media/lf01.mp4",
+      "poster": "/media/lf01.jpg",
+      "url": "https://www.youtube.com/@pipexplainsfacts/videos",
+      "short": "The 10% brain, lightning that never strikes twice, bulls that hate red… Pip counts down ten myths almost everyone has heard, and shows what the research actually says.",
+      "myths": [
+        "Body heat leaves through your head",
+        "Hair and nails grow after death",
+        "Bats are blind",
+        "Sugar makes kids hyper",
+        "Knuckle cracking causes arthritis",
+        "Bulls hate red",
+        "The Great Wall is visible from space",
+        "Lightning never strikes twice",
+        "You use 10% of your brain",
+        "Summer: Earth is closer to the Sun"
+      ]
+    }
+  ],
+  "upcoming": [
+    {
+      "no": "007",
+      "title": "What food is more radioactive than a banana?",
+      "field": "Chemistry",
+      "short": "Brazil nuts. Their trees pull radium from the soil, so the nuts can hold far more radium than most foods. Still harmless in normal amounts."
+    },
+    {
+      "no": "008",
+      "title": "Why do onions make you cry?",
+      "field": "Chemistry",
+      "short": "Cutting an onion releases an irritating gas that reaches your eyes, and they produce tears to flush it away."
+    },
+    {
+      "no": "009",
+      "title": "Why are wombat droppings cube-shaped?",
+      "field": "Biology",
+      "short": "The final stretch of a wombat’s intestine has alternating stiff and flexible regions. Stiffer regions contract faster and form the corners; flexible regions form the flat sides."
+    }
+  ]
+}

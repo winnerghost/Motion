@@ -1,11 +1,14 @@
 import {$, $$, html, reduced, fine, clamp, lerp, raf2, pointer, scrollToTarget, lockScroll} from './core';
 
+type Navigate = (href: string, opts?: {x?: number; y?: number; title?: string}) => void;
+
 /* ================================================================== */
 /* Lights-out menu                                                      */
 /* The page loses power, Pip's antenna bulb (the menu button) becomes a */
 /* spotlight, and its beam swings across a dark room to light the words */
-/* Choosing a destination cuts the light, moves you there in the dark   */
-/* and switches the lights back on in the new room.                     */
+/* Every word stays readable; the one in the light glows and its room  */
+/* appears on the screen. Choosing a room locks the beam on it and the  */
+/* page transition takes over from that exact spot.                     */
 /* ================================================================== */
 
 type Item = {a: HTMLAnchorElement; no: HTMLElement; letters: HTMLElement[]; lx: number[]; ly: number[]; lv: number[]; left: number; right: number; cy: number; k: number};
@@ -64,14 +67,14 @@ function paintBeam(el: HTMLElement) {
   el.style.backgroundImage = `url(${c.toDataURL('image/png')})`;
 }
 
-export function createMenu(getCurrent: () => number) {
+export function createMenu(navigate: Navigate) {
   const menu = $('.menu');
   const btn = $<HTMLButtonElement>('.menu-btn');
   const icon = $('.menu-btn__icon');
   const beam = $('.menu__beam');
   const pool = $('.menu__pool');
-  const poolInner = $('.menu__pool-inner');
-  const imgs = $$<HTMLImageElement>('.menu__pool-inner img');
+  const screen = $('.menu__screen');
+  const imgs = $$<HTMLImageElement>('.menu__screen img');
   const caption = $('.menu__caption');
   const countEl = $('.menu__count b');
   const items: Item[] = $$<HTMLAnchorElement>('.menu__list a').map((a) => ({
@@ -125,8 +128,6 @@ export function createMenu(getCurrent: () => number) {
     poolH = vw > 960 ? Math.min(vh * 0.44, 380) : Math.min(vh * 0.3, 250);
     pool.style.width = `${poolW}px`;
     pool.style.height = `${poolH}px`;
-    poolInner.style.width = `${vw}px`;
-    poolInner.style.height = `${vh}px`;
     items.forEach((it) => {
       const r = it.a.getBoundingClientRect();
       it.cy = r.top + r.height / 2;
@@ -154,6 +155,10 @@ export function createMenu(getCurrent: () => number) {
       back.classList.add('is-front');
       imgs[frontImg].classList.remove('is-front');
       frontImg = 1 - frontImg;
+      // the screen flickers as the channel changes
+      screen.classList.remove('is-zap');
+      void screen.offsetWidth;
+      screen.classList.add('is-zap');
     }
   }
 
@@ -174,7 +179,7 @@ export function createMenu(getCurrent: () => number) {
     btn.setAttribute('aria-expanded', 'true');
     lockScroll(true);
     measure();
-    restIdx = clamp(getCurrent(), 0, items.length - 1);
+    restIdx = Math.max(0, items.findIndex((it) => it.a.getAttribute('aria-current') === 'page'));
     hoverIdx = focusIdx = lockIdx = -1;
     shownIdx = -1;
     mode = reduced ? 'follow' : 'sweep';
@@ -213,21 +218,21 @@ export function createMenu(getCurrent: () => number) {
     }, fromNav ? 1300 : 1500);
   }
 
-  /* choosing a room: lock the light on it, cut the power, move, lights on */
+  /* choosing a room: lock the light on it, then the page transition takes over from that spot */
   function go(idx: number) {
     if (!open || mode === 'lock') return;
-    const href = items[idx].a.getAttribute('href')!;
+    const it = items[idx];
+    if (it.a.getAttribute('aria-current') === 'page') {
+      setClosed();
+      later(() => scrollToTarget('#top'), 200);
+      return;
+    }
     mode = 'lock';
     lockIdx = idx;
     show(idx);
-    items[idx].a.classList.add('is-chosen');
+    it.a.classList.add('is-chosen');
     menu.classList.add('is-choosing');
-    later(() => {
-      html.classList.add('menu-blackout');
-      powerTarget = 0;
-    }, 480);
-    later(() => scrollToTarget(href, true), 900);
-    later(() => setClosed(true), 980);
+    later(() => navigate(it.a.href, {x: (it.left + it.right) / 2, y: it.cy, title: it.a.dataset.title}), 420);
   }
 
   btn.addEventListener('click', () => (open ? setClosed() : setOpen()));
@@ -296,14 +301,14 @@ export function createMenu(getCurrent: () => number) {
     const ox = px - poolW / 2;
     const oy = py - poolH / 2;
     pool.style.transform = `translate3d(${ox.toFixed(1)}px, ${oy.toFixed(1)}px, 0)`;
-    poolInner.style.transform = `translate3d(${(-ox).toFixed(1)}px, ${(-oy).toFixed(1)}px, 0)`;
     pool.style.opacity = clamp(power * 1.3 - 0.3).toFixed(3);
 
     // light every letter by how much of the pool (and the beam) falls on it
     const rx = poolW * 0.4;
     const ry = spacing * 1.35;
     const cosEdge = Math.cos((13 * Math.PI) / 180);
-    const base = pointer.touch || !fine ? 0.3 : 0.15;
+    // every word stays readable in the dark; the light only adds to it
+    const base = pointer.touch || !fine ? 0.72 : 0.5;
     let best = -1;
     let bestK = 0.12;
     for (let i = 0; i < items.length; i++) {
@@ -331,7 +336,7 @@ export function createMenu(getCurrent: () => number) {
         }
       }
       it.k = it.letters.length ? sum / it.letters.length : 0;
-      it.no.style.opacity = (0.25 + 0.75 * clamp(it.k * 1.6)).toFixed(2);
+      it.no.style.opacity = (0.55 + 0.45 * clamp(it.k * 1.6)).toFixed(2);
       if (it.k > bestK) {
         bestK = it.k;
         best = i;

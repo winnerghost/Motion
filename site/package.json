@@ -1,11 +1,12 @@
 {
   "name": "pip-explains-site",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "private": true,
   "description": "Pip Explains channel website (static: plain HTML + TypeScript, built with Vite).",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "pages": "node build-pages.mjs",
+    "dev": "node build-pages.mjs && vite",
+    "build": "node build-pages.mjs && vite build",
     "preview": "vite preview"
   },
   "devDependencies": {

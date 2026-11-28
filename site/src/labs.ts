@@ -1,4 +1,4 @@
-import {$, $$, clamp, reduced} from './core';
+import {$, $$, clamp, reduced, store} from './core';
 
 /* ================================================================== */
 /* Lab 01: your two voices                                              */
@@ -289,7 +289,165 @@ function tickleLab() {
   });
 }
 
+
+/* ================================================================== */
+/* Lab 03: the Hum-o-meter (from film No. 006)                          */
+/* Measures how long your hum survives with your nose pinched. It       */
+/* listens for a steady tone above the room's noise floor; nothing is   */
+/* recorded and the microphone is released as soon as you stop.        */
+/* ================================================================== */
+function humLab() {
+  const lab = $('.lab--hum');
+  if (!lab) return;
+  const go = $<HTMLButtonElement>('.hum__go', lab);
+  const goLabel = go.querySelector('[data-roll]') ?? go;
+  const secsEl = $('.hum__secs', lab);
+  const status = $('.hum__status', lab);
+  const bestEl = $('.hum__best b', lab);
+  const canvas = $<HTMLCanvasElement>('.hum__viz', lab);
+  const g = canvas.getContext('2d')!;
+  let best = store.get<number>('pip:hum-best', 0);
+  if (best) bestEl.textContent = `${best.toFixed(1)} s`;
+  let ac: AudioContext | null = null;
+  let stream: MediaStream | null = null;
+  let analyser: AnalyserNode | null = null;
+  let raf = 0;
+  let state: 'idle' | 'calibrate' | 'wait' | 'hum' | 'done' = 'idle';
+  const hist: number[] = [];
+  const buf = new Float32Array(1024);
+  let floor = 0.004;
+  let calStart = 0;
+  let calSum = 0;
+  let calN = 0;
+  let humStart = 0;
+  let quietSince = 0;
+  const say = (t: string) => (status.textContent = t);
+  const setBtn = (t: string) => (goLabel.textContent = t);
+
+  const stop = () => {
+    cancelAnimationFrame(raf);
+    stream?.getTracks().forEach((tr) => tr.stop());
+    stream = null;
+    void ac?.close();
+    ac = null;
+    lab.classList.remove('is-live');
+  };
+
+  function draw() {
+    const w = canvas.width;
+    const h = canvas.height;
+    g.clearRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(236,232,225,0.12)';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(0, h / 2);
+    g.lineTo(w, h / 2);
+    g.stroke();
+    g.strokeStyle = state === 'hum' ? '#ffd84d' : '#ff8a3d';
+    g.lineWidth = 4;
+    g.lineJoin = 'round';
+    g.beginPath();
+    const n = hist.length;
+    for (let i = 0; i < n; i++) {
+      const x = (i / 179) * w;
+      const a = Math.min(1, hist[i] * 9) * (h * 0.42);
+      const y = h / 2 + Math.sin(i * 1.7) * a;
+      if (i === 0) g.moveTo(x, y);
+      else g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+
+  function loop() {
+    if (!analyser) return;
+    analyser.getFloatTimeDomainData(buf);
+    let sum = 0;
+    for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+    const rms = Math.sqrt(sum / buf.length);
+    hist.push(rms);
+    if (hist.length > 180) hist.shift();
+    const now = performance.now();
+    const on = Math.max(floor * 3.2, 0.012);
+    if (state === 'calibrate') {
+      calSum += rms;
+      calN++;
+      if (now - calStart > 900) {
+        floor = Math.max(0.002, calSum / calN);
+        state = 'wait';
+        say('Now pinch your nose, close your mouth… and hum!');
+      }
+    } else if (state === 'wait' && rms > on) {
+      state = 'hum';
+      humStart = now;
+      quietSince = 0;
+      say('Humming… keep going!');
+    } else if (state === 'hum') {
+      const secs = (now - humStart) / 1000;
+      secsEl.textContent = secs.toFixed(1);
+      if (rms < on * 0.7) quietSince ||= now;
+      else quietSince = 0;
+      if ((quietSince && now - quietSince > 260) || secs > 20) {
+        const final = Math.max(0, (quietSince || now) - humStart) / 1000;
+        secsEl.textContent = final.toFixed(1);
+        state = 'done';
+        const msg =
+          final > 9
+            ? `${final.toFixed(1)} seconds?! Are you sure your nose was pinched? 👀`
+            : final < 0.4
+              ? 'Barely a blip. That’s the pressure evening out almost instantly.'
+              : `You lasted ${final.toFixed(1)} seconds before the pressure evened out.`;
+        say(msg);
+        if (final <= 9 && final > best) {
+          best = final;
+          store.set('pip:hum-best', best);
+          bestEl.textContent = `${best.toFixed(1)} s`;
+        }
+        setBtn('Try again');
+        draw();
+        stop();
+        return;
+      }
+    }
+    draw();
+    raf = requestAnimationFrame(loop);
+  }
+
+  go.addEventListener('click', async () => {
+    if (state === 'calibrate' || state === 'wait' || state === 'hum') {
+      stop();
+      state = 'idle';
+      setBtn('Start the Hum-o-meter');
+      say('Stopped. Tap start whenever you’re ready.');
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) return say('Your browser doesn’t allow microphone access here. Try it in Chrome or Safari.');
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+    } catch {
+      return say('No microphone access, so Pip can’t listen. Allow the mic and try again.');
+    }
+    const AC = window.AudioContext || (window as unknown as {webkitAudioContext: typeof AudioContext}).webkitAudioContext;
+    ac = new AC();
+    analyser = ac.createAnalyser();
+    analyser.fftSize = 2048;
+    ac.createMediaStreamSource(stream).connect(analyser); // never routed to the speakers
+    hist.length = 0;
+    secsEl.textContent = '0.0';
+    calStart = performance.now();
+    calSum = 0;
+    calN = 0;
+    state = 'calibrate';
+    lab.classList.add('is-live');
+    setBtn('Stop');
+    say('Stay quiet for a second while Pip listens to the room…');
+    if (!reduced) raf = requestAnimationFrame(loop);
+    else loop();
+  });
+  draw();
+}
+
 export function initLabs() {
   voiceLab();
   tickleLab();
+  humLab();
 }

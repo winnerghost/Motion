@@ -53,14 +53,14 @@ lenis?.stop();
 export function scrollToTarget(target: string, immediate = false) {
   const el = document.querySelector<HTMLElement>(target);
   if (!el) return;
-  const offset = el.id === 'top' ? -400 : 0;
+  const offset = el.id === 'top' ? -400 : -96; // clear the header
   if (lenis) {
     if (immediate) lenis.scrollTo(el, {immediate: true, force: true, offset});
     else lenis.scrollTo(el, {duration: 1.8, offset, easing: (t) => 1 - Math.pow(1 - t, 4)});
-  } else if (immediate) {
-    const y = el.id === 'top' ? 0 : el.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({top: y, behavior: 'instant' as ScrollBehavior});
-  } else el.scrollIntoView({behavior: reduced ? 'auto' : 'smooth'});
+  } else {
+    const y = el.id === 'top' ? 0 : Math.max(0, el.getBoundingClientRect().top + window.scrollY + offset);
+    window.scrollTo({top: y, behavior: immediate || reduced ? ('instant' as ScrollBehavior) : 'smooth'});
+  }
 }
 
 export function lockScroll(lock: boolean) {
