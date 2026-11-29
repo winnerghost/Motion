@@ -18,6 +18,7 @@ import {Episode005, EP005_DURATION} from './episodes/ep005/Episode';
 import {Episode006, EP006_DURATION} from './episodes/ep006/Episode';
 import {Episode007, EP007_DURATION} from './episodes/ep007/Episode';
 import {Episode008, EP008_DURATION} from './episodes/ep008/Episode';
+import {Episode009, EP009_DURATION} from './episodes/ep009/Episode';
 import {loadFonts} from './lib/theme';
 import {FPS, W, H} from './lib/anim';
 
@@ -31,6 +32,8 @@ export const Root: React.FC = () => (
     <Composition id="EP004-recorded-voice" component={Episode004} durationInFrames={EP004_DURATION} fps={FPS} width={W} height={H} />
     <Composition id="EP005-no-head-reply" component={Episode005} durationInFrames={EP005_DURATION} fps={FPS} width={W} height={H} />
     <Composition id="EP006-bananas" component={Episode006} durationInFrames={EP006_DURATION} fps={FPS} width={W} height={H} />
+    <Composition id="EP009-brazil-nuts" component={Episode009} durationInFrames={EP009_DURATION} fps={FPS} width={W} height={H} />
+    <Composition id="EP009-cover" component={Episode009} defaultProps={{coverAt: 7.4}} durationInFrames={1} fps={FPS} width={W} height={H} />
     <Composition id="EP008-hum" component={Episode008} durationInFrames={EP008_DURATION} fps={FPS} width={W} height={H} />
     <Composition id="EP008-cover" component={Episode008} defaultProps={{coverAt: 6.9}} durationInFrames={1} fps={FPS} width={W} height={H} />
     <Composition id="EP007-fingers" component={Episode007} durationInFrames={EP007_DURATION} fps={FPS} width={W} height={H} />

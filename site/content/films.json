@@ -2,6 +2,56 @@
   "_readme": "Single source of truth for the website. Add a film here (newest first) and run `npm run build`: the home reel, films archive, film page, question index and menu all update. 'release' is the drop time (UTC); before it the film shows as coming soon.",
   "films": [
     {
+      "id": "ep009",
+      "no": "007",
+      "kind": "reply",
+      "slug": "more-radioactive-than-a-banana",
+      "title": "What’s more radioactive than a banana?",
+      "question": "What food is more radioactive than a banana?",
+      "field": "Chemistry",
+      "dur": "0:37",
+      "release": "2026-11-30T07:30:00Z",
+      "reply": {
+        "user": "LaycaSeLvano-r6q",
+        "text": "Come on dude, A lot of people know that bananas are a bit radioactive"
+      },
+      "short": "Brazil nuts. Their trees soak up radium from the soil, so the nuts can hold up to a thousand times more radium than most foods. The bigger risk, though, is selenium.",
+      "sections": [
+        {
+          "h": "Blame the roots",
+          "p": [
+            "Brazil nut trees grow huge in the Amazon, with root systems that spread far through the soil. Along with the nutrients they need, they pull up barium and radium, a naturally radioactive element.",
+            "That radium ends up in the nuts. Brazil nuts can contain up to around a thousand times more radium than most other foods, which makes them one of the most radioactive foods you can buy."
+          ]
+        },
+        {
+          "h": "Radium goes to your bones",
+          "p": [
+            "Bananas are radioactive because of potassium-40, and your body keeps its potassium level steady, so extra bananas don’t build anything up.",
+            "Radium is different. Your body treats it a lot like calcium, so some of it is stored in your bones, where it can stay for years."
+          ]
+        },
+        {
+          "h": "Should you panic?",
+          "p": [
+            "No. A handful of Brazil nuts still gives you a tiny dose of radiation, far less than a normal day of background radiation from the ground, the air and space."
+          ]
+        },
+        {
+          "h": "The real twist: selenium",
+          "p": [
+            "A single Brazil nut contains roughly 70 to 90 micrograms of selenium, while an adult needs about 55 micrograms a day. A nut or two is a healthy boost, but eating them by the bagful every day can push you past the safe upper limit of 400 micrograms.",
+            "So the real danger isn’t the radiation. It’s eating the whole bag."
+          ]
+        }
+      ],
+      "sources": [
+        "Oak Ridge Associated Universities (ORAU): Brazil nuts and radium",
+        "NIH Office of Dietary Supplements: Selenium fact sheet (Brazil nuts, daily needs and upper limit)",
+        "Parekh et al. (2008). Radioactivity in Brazil nuts. Journal of Radioanalytical and Nuclear Chemistry"
+      ]
+    },
+    {
       "id": "ep007",
       "no": "005",
       "slug": "why-do-fingers-wrinkle-in-water",
@@ -281,12 +331,6 @@
     }
   ],
   "upcoming": [
-    {
-      "no": "007",
-      "title": "What food is more radioactive than a banana?",
-      "field": "Chemistry",
-      "short": "Brazil nuts. Their trees pull radium from the soil, so the nuts can hold far more radium than most foods. Still harmless in normal amounts."
-    },
     {
       "no": "008",
       "title": "Why do onions make you cry?",
