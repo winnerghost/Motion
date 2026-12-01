@@ -6,20 +6,34 @@ import {C, FONT_DISPLAY, FONT_HEAD} from '../lib/theme';
 const INK = '#120C33';
 
 /** Headphones to pass as Pip's `holding` (drawn in Pip's body coordinates). on 0..1 drops them onto his head. */
-export const Headphones: React.FC<{on: number; glow?: number}> = ({on, glow = 0}) => {
+export const Headphones: React.FC<{
+  on: number;
+  glow?: number;
+  /** glow per cup [screen-left, screen-right]; overrides glow */
+  cupGlow?: [number, number];
+  /** 0..1 lifts the headset, turns it round and puts it back (the cups change sides) */
+  swap?: number;
+  /** colour the two cups differently (cyan / pink) so a swap is visible */
+  sides?: boolean;
+}> = ({on, glow = 0, cupGlow, swap = 0, sides = false}) => {
   if (on <= 0.001) return null;
-  const dy = (1 - on) * -260;
+  const dy = (1 - on) * -260 - Math.sin(Math.PI * clamp(swap)) * 170;
+  const sx = Math.cos(Math.PI * clamp(swap));
   return (
-    <g transform={`translate(0 ${dy})`} opacity={clamp(on * 2)}>
+    <g transform={`translate(0 ${dy}) scale(${sx} 1)`} opacity={clamp(on * 2)}>
       <path d="M -186 -40 C -200 -300 200 -300 186 -40" stroke={INK} strokeWidth={34} fill="none" strokeLinecap="round" />
       <path d="M -186 -40 C -200 -300 200 -300 186 -40" stroke="#3E3A8F" strokeWidth={22} fill="none" strokeLinecap="round" />
-      {[-1, 1].map((s) => (
-        <g key={s} transform={`translate(${s * 190} -20)`}>
-          {glow > 0.01 && <ellipse rx={70} ry={96} fill={C.cyan} opacity={0.25 * glow} />}
-          <rect x={-40} y={-68} width={80} height={136} rx={36} fill="#2B2560" stroke={INK} strokeWidth={8} />
-          <rect x={s > 0 ? -40 : 10} y={-52} width={30} height={104} rx={14} fill={C.pink} />
-        </g>
-      ))}
+      {[-1, 1].map((s, i) => {
+        const g = cupGlow ? cupGlow[sx >= 0 ? i : 1 - i] : glow;
+        const pad = sides ? (s < 0 ? C.cyan : C.pink) : C.pink;
+        return (
+          <g key={s} transform={`translate(${s * 190} -20)`}>
+            {g > 0.01 && <ellipse rx={70 + g * 16} ry={96 + g * 16} fill={sides ? pad : C.cyan} opacity={0.3 * g} />}
+            <rect x={-40} y={-68} width={80} height={136} rx={36} fill={sides ? pad : '#2B2560'} stroke={INK} strokeWidth={8} />
+            <rect x={s > 0 ? -40 : 10} y={-52} width={30} height={104} rx={14} fill={sides ? '#2B2560' : pad} />
+          </g>
+        );
+      })}
     </g>
   );
 };
