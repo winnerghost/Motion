@@ -36,7 +36,7 @@ export const Root: React.FC = () => (
     <Composition id="EP005-no-head-reply" component={Episode005} durationInFrames={EP005_DURATION} fps={FPS} width={W} height={H} />
     <Composition id="EP006-bananas" component={Episode006} durationInFrames={EP006_DURATION} fps={FPS} width={W} height={H} />
     <Composition id="EXP03-ear" component={Experiment03} durationInFrames={EXP03_DURATION} fps={FPS} width={W} height={H} />
-    <Composition id="EXP03-cover" component={Experiment03} defaultProps={{coverAt: 11.4}} durationInFrames={1} fps={FPS} width={W} height={H} />
+    <Composition id="EXP03-cover" component={Experiment03} defaultProps={{coverAt: 15.9}} durationInFrames={1} fps={FPS} width={W} height={H} />
     <Composition id="EXP01-song" component={Experiment01} durationInFrames={EXP01_DURATION} fps={FPS} width={W} height={H} />
     <Composition id="EXP01-cover" component={Experiment01} defaultProps={{coverAt: 21.0}} durationInFrames={1} fps={FPS} width={W} height={H} />
     <Composition id="EXP02-updown" component={Experiment02} durationInFrames={EXP02_DURATION} fps={FPS} width={W} height={H} />

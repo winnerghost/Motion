@@ -1,13 +1,14 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import stim from '../../../public/episodes/exp03/stim.json';
+import timing from '../../../public/episodes/exp03/timing.json';
 import {Pip, PipPose} from '../../character/Pip';
 import {Background, Grain} from '../../components/Background';
 import {Headphones} from '../../components/Experiment';
 import {TitleChip} from '../../components/Hud';
 import {Stamp} from '../../components/Props';
 import {clamp, ease, FPS, kf, mix, prog, springAt} from '../../lib/anim';
-import {cam, Cue, shotStyle, SoundDesign, Stage, Svg} from '../../lib/shots';
+import {cam, Cue, envAt, shotStyle, SoundDesign, Stage, Svg} from '../../lib/shots';
 import {C, FONT_DISPLAY, FONT_HEAD} from '../../lib/theme';
 
 /**
@@ -15,32 +16,49 @@ import {C, FONT_DISPLAY, FONT_HEAD} from '../../lib/theme';
  * 400 Hz and 800 Hz tones alternate every 250 ms and the two ears always get opposite tones, so
  * each ear hears BOTH. Most people instead hear one tone hopping between the ears: high in one ear,
  * low in the other. Right-handers tend to put the high tone on the right, and swapping the
- * headphones round usually doesn't move it. No narration: Pip "talks" in on-screen text, and the
- * soundtrack is the stereo test track (scripts/assemble_exp03.py) + music + sound effects.
- * The visuals never hint at a side: both ear cups glow identically while the tones play.
+ * headphones round usually doesn't move it. scripts/assemble_exp03.py splices the 5-second stereo
+ * test into Pip's narration after his countdown; it plays as its own layer (stim.wav), so the voice
+ * track and the lip sync never contain the tones. Every spoken line is also on screen as big text,
+ * so there are no separate captions. The visuals never hint at a side: both ear cups glow
+ * identically while the tones play.
  */
 
-export const EXP03_DURATION = Math.round(stim.total * FPS);
+const words = timing.words;
+const env = timing.env;
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const word = (w: string, nth = 1) => {
+  let n = 0;
+  for (const x of words) {
+    if (norm(x.text) === norm(w) && ++n === nth) return x;
+  }
+  throw new Error(`EXP03: word "${w}" #${nth} not in timing`);
+};
+const at = (w: string, nth = 1) => word(w, nth).start;
+const talkAt = (t: number) => envAt(env, t);
+
+export const EXP03_DURATION = Math.ceil(stim.total * FPS);
 const END = stim.total;
 const S0 = stim.at;
 const S1 = stim.at + stim.dur;
 const T = {
-  hp: 0.1,
-  listen: 1.3,
-  c3: 3.05,
-  c2: 3.6,
-  c1: 4.15,
-  vote: S1 + 0.25,
-  twist: 12.9,
-  grid: 13.3,
-  both: 13.95,
-  brain: 16.5,
-  hand: 17.7,
-  cta: 19.7,
-  swapTxt: 22.6,
-  swap: 23.05,
-  again: 23.7,
-  moved: 24.6,
+  hp: at('headphones'),
+  listen: at('listen'),
+  c3: at('three'),
+  c2: at('two'),
+  c1: at('one'),
+  vote: at('so') - 0.05,
+  left: at('left'),
+  right: at('right'),
+  twist: at('plot'),
+  grid: at('both', 2),
+  both: at('both', 3),
+  brain: at('brain') - 0.2,
+  hand: at('scientists'),
+  cta: at('comment'),
+  swapTxt: at('now'),
+  swap: at('swap'),
+  again: at('watch'),
+  moved: at('did'),
 };
 
 const BigText: React.FC<{x: number; y: number; s: number; text: string; color?: string; size?: number; rot?: number}> = ({x, y, s, text, color = C.yellow, size = 110, rot = -3}) =>
@@ -109,6 +127,7 @@ const ShotTest: React.FC<{t: number}> = ({t}) => {
     handL: t < T.listen ? [-205, -40] : [-212, 118],
     handR: t < T.listen ? [205, -40] : [212, 118],
     antennaGlow: 0.6 + playing * 0.4 * beat,
+    talk: talkAt(t) * 0.9,
     blush: 0.35,
     hop: t > T.vote ? Math.max(0, Math.sin((t - T.vote) * 8)) * 16 * (1 - prog(t, T.vote, T.vote + 0.8)) : 0,
   };
@@ -143,10 +162,10 @@ const ShotTest: React.FC<{t: number}> = ({t}) => {
       {vote > 0.001 && (
         <div style={{position: 'absolute', left: 540, top: 810, transform: `translate(-50%, -50%) scale(${vote})`, opacity: clamp(vote * 2), display: 'flex', gap: 40}}>
           {[
-            {label: 'LEFT', color: C.cyan, rot: -90},
-            {label: 'RIGHT', color: C.pink, rot: 90},
+            {label: 'LEFT', color: C.cyan, rot: -90, at: T.left},
+            {label: 'RIGHT', color: C.pink, rot: 90, at: T.right},
           ].map((o, i) => (
-            <div key={o.label} style={{width: 380, height: 380, borderRadius: 60, background: o.color, border: '10px solid #120C33', boxShadow: `0 20px 70px ${o.color}66`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', transform: `rotate(${i ? 3 : -3}deg) translateY(${Math.sin(t * 5 + i * 2) * 8}px)`}}>
+            <div key={o.label} style={{width: 380, height: 380, borderRadius: 60, background: o.color, border: '10px solid #120C33', boxShadow: `0 20px 70px ${o.color}66`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', transform: `rotate(${i ? 3 : -3}deg) translateY(${Math.sin(t * 5 + i * 2) * 8}px) scale(${1 + 0.12 * (t >= o.at ? 1 - ease.out(prog(t, o.at, o.at + 0.4)) : 0)})`}}>
               <svg width={170} height={170} viewBox="-100 -100 200 200" style={{transform: `rotate(${o.rot}deg)`}}>
                 <path d={ARROW} fill="#120C33" />
               </svg>
@@ -182,6 +201,7 @@ const ShotTwist: React.FC<{t: number}> = ({t}) => {
     handL: [-235, -70],
     handR: [235, -70],
     antennaGlow: 1,
+    talk: talkAt(t) * 0.9,
     blush: 0.45,
   };
   return (
@@ -237,6 +257,7 @@ const ShotBrain: React.FC<{t: number}> = ({t}) => {
     handL: [-212, 118],
     handR: t > T.hand ? [205, -150] : [212, 118],
     antennaGlow: 1,
+    talk: talkAt(t) * 0.9,
     blush: 0.4,
   };
   return (
@@ -286,6 +307,7 @@ const ShotCTA: React.FC<{t: number}> = ({t}) => {
     handL: [-212, 118],
     handR: [235, -90],
     antennaGlow: 1,
+    talk: talkAt(t) * 0.9,
     blush: 0.45,
   };
   return (
@@ -329,6 +351,7 @@ const ShotSwap: React.FC<{t: number}> = ({t}) => {
     handL: swap > 0 && swap < 1 ? [-200, -260] : [-212, 118],
     handR: swap > 0 && swap < 1 ? [200, -260] : [212, 118],
     antennaGlow: 1,
+    talk: talkAt(t) * 0.9,
     blush: 0.4,
   };
   return (
@@ -347,9 +370,9 @@ const ShotSwap: React.FC<{t: number}> = ({t}) => {
 const CUES: Cue[] = [
   [T.hp + 0.35, 'pop', 0.35],
   [T.listen, 'pop-high', 0.3],
-  [T.c3, 'tick', 0.4],
-  [T.c2, 'tick', 0.4],
-  [T.c1, 'tock', 0.4],
+  [T.c3, 'tick', 0.2],
+  [T.c2, 'tick', 0.2],
+  [T.c1, 'tock', 0.2],
   [T.vote, 'ding', 0.35],
   [T.twist - 0.1, 'whoosh', 0.3],
   [T.grid, 'blips', 0.25],
@@ -362,7 +385,7 @@ const CUES: Cue[] = [
   [T.swap + 0.8, 'pop', 0.35],
   [T.moved, 'thud', 0.4],
 ];
-const musicMul = (t: number) => 1.6 * (t < S0 ? 1 - prog(t, T.c3 - 0.2, S0 - 0.3) : t < S1 ? 0 : prog(t, S1 + 0.15, S1 + 0.9));
+const musicMul = (t: number) => (t < S0 ? 1 - prog(t, T.c3 - 0.2, S0 - 0.3) : t < S1 ? 0 : prog(t, S1 + 0.15, S1 + 0.9));
 
 /** coverAt: render a single clean frame at that second (no audio) for the cover image. */
 export const Experiment03: React.FC<{coverAt?: number}> = ({coverAt}) => {
@@ -380,7 +403,7 @@ export const Experiment03: React.FC<{coverAt?: number}> = ({coverAt}) => {
       <ShotSwap t={t} />
       <TitleChip t={t} episode="EXPERIMENT #03" line1="WHICH EAR HAS" line2="THE HIGH BEEP?" />
       <Grain frame={frame} />
-      {coverAt === undefined && <SoundDesign vo="episodes/exp03/stim.wav" env={[]} end={END} cues={CUES} musicMul={musicMul} />}
+      {coverAt === undefined && <SoundDesign vo="episodes/exp03/vo.wav" env={env} end={END} cues={CUES} musicMul={musicMul} layers={[{src: 'episodes/exp03/stim.wav', volume: () => 1}]} />}
     </AbsoluteFill>
   );
 };

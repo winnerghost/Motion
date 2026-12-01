@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Experiment #03 (Deutsch's octave illusion): build the stereo test track.
+"""Experiment #03 (Deutsch's octave illusion): splice a 5-second STEREO tone test into Pip's
+narration right after the countdown ("Three... two... one...").
 
-    python3 scripts/assemble_exp03.py
+    python3 scripts/assemble_exp03.py <TAKE>
+    python3 scripts/prepare_audio.py public/episodes/exp03
 
 The stimulus (Deutsch 1974): two pure tones an octave apart (400 Hz and 800 Hz), 250 ms each,
 alternating with no gaps, and the two ears always get OPPOSITE tones: left = low-high-low-high...,
@@ -9,24 +11,32 @@ right = high-low-high-low.... Most people hear ONE tone hopping between the ears
 low in the other. Right-handers tend to hear the high tone on the right, and reversing the
 headphones usually does not move it.
 
-This episode has no narration (text on screen), so the whole soundtrack apart from music and sound
-effects is this file. Writes public/episodes/exp03/stim.wav (STEREO, silent except the tones) and
-stim.json. The timing must match src/episodes/exp03/Episode.tsx (STIM_AT, TOTAL).
+Reads  public/episodes/exp03/takes/<TAKE>.mp3 + .words.json
+Writes public/episodes/exp03/
+    vo.mp3 / vo.wav   the voice only (silence where the tones go): timing.json, lip sync, mix
+    words.raw.json    word timings on the assembled timeline
+    stim.wav          STEREO, same length: silent except the tones (a separate layer in the mix,
+                      so the voice track and Pip's lip sync never see the tones)
+    stim.json         {at, dur, tone, n, lo, hi, total}
 """
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).parent))
+from pitch import load  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent / 'public' / 'episodes' / 'exp03'
+TAKE = sys.argv[1]
 SR = 48000
 LO, HI = 400.0, 800.0
 TONE = 0.25
 N = 20  # 5 seconds
-STIM_AT = 4.9
-TOTAL = 26.0
-AMP = 0.08  # pure tones sound loud in headphones: keep them a little under the music after loudnorm
+PRE, POST = 0.45, 0.8  # silence before / after the tones
+TONE_VS_VOICE = 0.75  # tone rms relative to the voice's rms (pure tones sound loud in headphones)
 
 
 def sequence():
@@ -52,13 +62,49 @@ def sequence():
     return left, right
 
 
-ROOT.mkdir(parents=True, exist_ok=True)
+def pcm(path):
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(path), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(r, dtype=np.float32).astype(np.float64)
+
+
+x = load(str(ROOT / 'takes' / f'{TAKE}.mp3'), SR)
+words = [w for w in json.loads((ROOT / 'takes' / f'{TAKE}.words.json').read_text())['words'] if w.get('type', 'word') == 'word']
+# the countdown's last word ("one") -> cut in the quietest 10 ms before the next word
+idx = max(i for i, w in enumerate(words) if w['text'].lower().strip('.,!?…') == 'one')
+# (the transcript's word ends are approximate, so search from well inside "one" to just past the next word's start)
+lo_t, hi_t = words[idx]['start'] + 0.3, words[idx + 1]['start'] + 0.1
+a, b = int(lo_t * SR), int(hi_t * SR)
+w10 = int(0.01 * SR)
+energy = [np.sum(x[i:i + w10] ** 2) for i in range(a, max(a + 1, b - w10), w10 // 2)]
+CUT = (a + int(np.argmin(energy)) * (w10 // 2) + w10 // 2) / SR
+
+head, tail = x[:int(CUT * SR)], x[int(CUT * SR):]
+f = int(0.006 * SR)
+head[-f:] *= np.linspace(1, 0, f)
+tail[:f] *= np.linspace(0, 1, f)
+gap = PRE + N * TONE + POST
+AT = len(head) / SR + PRE
+voice = np.concatenate([head, np.zeros(int(round(gap * SR))), tail, np.zeros(int(0.6 * SR))])
+TOTAL = len(voice) / SR
+
+out_words = [wd if wd['start'] < CUT else {**wd, 'start': round(wd['start'] + gap, 3), 'end': round(wd['end'] + gap, 3)} for wd in words]
+raw = (np.clip(voice, -1, 1) * 32767).astype('<i2').tobytes()
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-q:a', '2', str(ROOT / 'vo.mp3')], input=raw, check=True)
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(ROOT / 'vo.mp3'), '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', str(SR), str(ROOT / 'vo.wav')], check=True)
+(ROOT / 'words.raw.json').write_text(json.dumps({'words': out_words}))
+
+# tone level from the loudness-normalised voice (speech parts only)
+v = pcm(ROOT / 'vo.wav')
+frames = v[:len(v) // 480 * 480].reshape(-1, 480)
+fr = np.sqrt(np.mean(frames ** 2, axis=1))
+voice_rms = float(np.sqrt(np.mean(fr[fr > 0.02] ** 2)))
+amp = voice_rms * TONE_VS_VOICE * np.sqrt(2)
 L, R = sequence()
-out = np.zeros((int(TOTAL * SR), 2))
-i0 = int(round(STIM_AT * SR))
-out[i0:i0 + len(L), 0] = L * AMP
-out[i0:i0 + len(R), 1] = R * AMP
-raw = (np.clip(out, -1, 1) * 32767).astype('<i2').tobytes()
+st = np.zeros((len(v), 2))
+i0 = int(round(AT * SR))
+st[i0:i0 + len(L), 0] = L * amp
+st[i0:i0 + len(R), 1] = R * amp
+raw = (np.clip(st, -1, 1) * 32767).astype('<i2').tobytes()
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '2', '-i', '-', str(ROOT / 'stim.wav')], input=raw, check=True)
-(ROOT / 'stim.json').write_text(json.dumps({'at': STIM_AT, 'dur': N * TONE, 'tone': TONE, 'n': N, 'lo': LO, 'hi': HI, 'total': TOTAL}, indent=1))
-print(f'tones at {STIM_AT}s for {N * TONE}s; file {TOTAL}s stereo')
+(ROOT / 'stim.json').write_text(json.dumps({'at': round(AT, 3), 'dur': N * TONE, 'tone': TONE, 'n': N, 'lo': LO, 'hi': HI, 'total': round(len(v) / SR, 3)}, indent=1))
+print(f'cut at {CUT:.3f}s; tones at {AT:.3f}s for {N * TONE:.2f}s; total {TOTAL:.2f}s; tone amp {amp:.3f} (voice rms {voice_rms:.3f})')
