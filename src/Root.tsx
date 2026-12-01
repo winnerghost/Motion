@@ -22,6 +22,7 @@ import {Episode009, EP009_DURATION} from './episodes/ep009/Episode';
 import {Experiment01, EXP01_DURATION} from './episodes/exp01/Episode';
 import {Experiment02, EXP02_DURATION} from './episodes/exp02/Episode';
 import {Experiment03, EXP03_DURATION} from './episodes/exp03/Episode';
+import {Experiment04, EXP04_DURATION} from './episodes/exp04/Episode';
 import {loadFonts} from './lib/theme';
 import {FPS, W, H} from './lib/anim';
 
@@ -35,6 +36,8 @@ export const Root: React.FC = () => (
     <Composition id="EP004-recorded-voice" component={Episode004} durationInFrames={EP004_DURATION} fps={FPS} width={W} height={H} />
     <Composition id="EP005-no-head-reply" component={Episode005} durationInFrames={EP005_DURATION} fps={FPS} width={W} height={H} />
     <Composition id="EP006-bananas" component={Episode006} durationInFrames={EP006_DURATION} fps={FPS} width={W} height={H} />
+    <Composition id="EXP04-updown2" component={Experiment04} durationInFrames={EXP04_DURATION} fps={FPS} width={W} height={H} />
+    <Composition id="EXP04-cover" component={Experiment04} defaultProps={{coverAt: 11.0}} durationInFrames={1} fps={FPS} width={W} height={H} />
     <Composition id="EXP03-ear" component={Experiment03} durationInFrames={EXP03_DURATION} fps={FPS} width={W} height={H} />
     <Composition id="EXP03-cover" component={Experiment03} defaultProps={{coverAt: 15.9}} durationInFrames={1} fps={FPS} width={W} height={H} />
     <Composition id="EXP01-song" component={Experiment01} durationInFrames={EXP01_DURATION} fps={FPS} width={W} height={H} />
