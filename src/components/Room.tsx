@@ -1,0 +1,262 @@
+import React from 'react';
+import {clamp, mix} from '../lib/anim';
+import {C, FONT_DISPLAY, FONT_HEAD} from '../lib/theme';
+
+/* Pip's studio: a real-world room for the "What would you do?" series (1080x1920 screen space). */
+
+const INK = '#120C33';
+const EMOJI = '"Noto Color Emoji"';
+
+/** The room behind Pip: night window, neon sign, shelf, ring light. */
+export const PipRoom: React.FC<{t: number; dim?: number; neon?: number}> = ({t, dim = 0, neon = 1}) => {
+  const flick = 0.9 + 0.1 * Math.sin(t * 37) * Math.sin(t * 13);
+  const lights = Array.from({length: 26}, (_, i) => ({x: 92 + ((i * 53) % 300), y: 640 + ((i * 97) % 190), on: (i * 7) % 5 !== 0}));
+  return (
+    <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
+      <defs>
+        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#2A3352" />
+          <stop offset="0.75" stopColor="#3B3F66" />
+          <stop offset="1" stopColor="#2B2A4C" />
+        </linearGradient>
+        <radialGradient id="lamp" cx="0.82" cy="0.28" r="0.6">
+          <stop offset="0" stopColor="#FFB36B" stopOpacity="0.38" />
+          <stop offset="1" stopColor="#FFB36B" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#0E1338" />
+          <stop offset="1" stopColor="#3A2B6B" />
+        </linearGradient>
+        <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#5A3D35" />
+          <stop offset="1" stopColor="#3A2622" />
+        </linearGradient>
+        <filter id="neon" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="10" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <rect width={1080} height={1920} fill="url(#wall)" />
+      {/* subtle wall panels */}
+      {[0, 1, 2, 3].map((i) => (
+        <rect key={i} x={i * 270} y={0} width={2} height={1520} fill="#000" opacity={0.08} />
+      ))}
+      {/* window with a night city */}
+      <g>
+        <rect x={60} y={430} width={380} height={470} rx={18} fill="url(#sky)" stroke="#1B1733" strokeWidth={18} />
+        <circle cx={360} cy={510} r={34} fill="#FFF3C9" opacity={0.95} />
+        <circle cx={374} cy={500} r={30} fill="#16163F" opacity={0.6} />
+        {[
+          [70, 700, 70, 200],
+          [140, 650, 90, 250],
+          [235, 720, 60, 180],
+          [300, 620, 80, 280],
+          [380, 690, 60, 210],
+        ].map(([x, y, w, h], i) => (
+          <rect key={i} x={x} y={y} width={w} height={h} fill={i % 2 ? '#1D1A45' : '#23204F'} />
+        ))}
+        {lights.map((l, i) =>
+          l.on ? <rect key={i} x={l.x} y={l.y} width={10} height={14} rx={2} fill="#FFD27A" opacity={0.55 + 0.45 * Math.abs(Math.sin(i * 1.7 + t * 0.3))} /> : null,
+        )}
+        <line x1={250} y1={430} x2={250} y2={900} stroke="#1B1733" strokeWidth={12} />
+        <line x1={60} y1={665} x2={440} y2={665} stroke="#1B1733" strokeWidth={12} />
+        <rect x={40} y={890} width={420} height={26} rx={8} fill="#1B1733" />
+      </g>
+      {/* neon sign */}
+      <g filter="url(#neon)" opacity={flick * neon}>
+        <text x={835} y={560} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={700} fontSize={150} fill="none" stroke={C.cyan} strokeWidth={7}>
+          PIP
+        </text>
+        <path d="M 770 610 L 770 680 L 830 645 Z" fill="none" stroke={C.pink} strokeWidth={6} strokeLinejoin="round" />
+        <text x={850} y={660} fontFamily={FONT_HEAD} fontWeight={800} fontSize={34} fill={C.pink} letterSpacing={4}>
+          EXPLAINS
+        </text>
+      </g>
+      {/* shelf */}
+      <g>
+        <rect x={640} y={900} width={380} height={18} rx={6} fill="#6B4A3A" />
+        <rect x={660} y={820} width={26} height={80} fill={C.yellow} />
+        <rect x={690} y={835} width={22} height={65} fill={C.pink} />
+        <rect x={716} y={812} width={28} height={88} fill={C.cyan} />
+        <rect x={748} y={840} width={20} height={60} transform="rotate(12 758 870)" fill={C.lime} />
+        <path d="M 870 900 L 860 850 L 930 850 L 920 900 Z" fill="#C8643C" />
+        {[-30, 0, 30].map((a) => (
+          <ellipse key={a} cx={895} cy={815} rx={14} ry={42} transform={`rotate(${a + Math.sin(t * 1.2) * 3} 895 850)`} fill="#3FAE6A" />
+        ))}
+        <path d="M 960 900 L 960 870 L 950 850 L 1000 850 L 990 870 L 990 900 Z" fill={C.yellow} />
+        <rect x={963} y={880} width={24} height={6} fill="#B98B1E" />
+      </g>
+      {/* ring light */}
+      <g>
+        <line x1={150} y1={1180} x2={150} y2={1600} stroke="#1B1733" strokeWidth={12} />
+        <circle cx={150} cy={1120} r={84} fill="none" stroke="#FFF7E6" strokeWidth={20} opacity={0.95} />
+        <circle cx={150} cy={1120} r={84} fill="none" stroke="#FFF7E6" strokeWidth={46} opacity={0.18} />
+      </g>
+      {/* floor */}
+      <rect x={0} y={1520} width={1080} height={400} fill="url(#floor)" />
+      <rect x={0} y={1520} width={1080} height={10} fill="#000" opacity={0.25} />
+      <rect width={1080} height={1920} fill="url(#lamp)" />
+      {dim > 0 && <rect width={1080} height={1920} fill="#06041A" opacity={dim} />}
+    </svg>
+  );
+};
+
+/** The desk in front of Pip (draw AFTER Pip). */
+export const Desk: React.FC<{t: number; y?: number}> = ({t, y = 1700}) => (
+  <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
+    {/* mic on a boom arm */}
+    <g>
+      <path d={`M 1080 ${y - 260} L 930 ${y - 330} L 820 ${y - 250}`} stroke="#1B1733" strokeWidth={14} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x={770} y={y - 300} width={64} height={120} rx={30} transform={`rotate(-28 802 ${y - 240})`} fill="#2B2747" stroke={INK} strokeWidth={6} />
+      <rect x={778} y={y - 290} width={48} height={60} rx={22} transform={`rotate(-28 802 ${y - 240})`} fill="#4A4570" />
+    </g>
+    <rect x={-20} y={y} width={1120} height={1920 - y} fill="#7A4E33" />
+    <rect x={-20} y={y} width={1120} height={26} fill="#9A6644" />
+    <rect x={-20} y={y + 26} width={1120} height={10} fill="#000" opacity={0.2} />
+    {/* mug */}
+    <g transform={`translate(190 ${y - 70})`}>
+      <rect x={0} y={0} width={80} height={90} rx={14} fill="#F4F0FF" stroke={INK} strokeWidth={6} />
+      <path d="M 80 20 Q 112 22 110 48 Q 108 72 80 70" stroke={INK} strokeWidth={8} fill="none" />
+      <text x={40} y={60} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={700} fontSize={34} fill={C.orange}>
+        P
+      </text>
+      {[0, 1].map((k) => {
+        const p = (((t * 0.5 + k / 2) % 1) + 1) % 1;
+        return <path key={k} d={`M ${28 + k * 22} -10 q 10 -20 0 -40`} stroke="#fff" strokeWidth={5} fill="none" opacity={0.35 * (1 - p)} transform={`translate(0 ${-p * 30})`} />;
+      })}
+    </g>
+    {/* keyboard */}
+    <rect x={380} y={y + 50} width={320} height={60} rx={12} fill="#2B2747" />
+    {Array.from({length: 12}, (_, i) => (
+      <rect key={i} x={396 + i * 25} y={y + 62} width={18} height={14} rx={3} fill="#4A4570" />
+    ))}
+  </svg>
+);
+
+/** A phone Pip holds (pass as `holding`, Pip body coordinates). */
+export const HandPhone: React.FC<{x?: number; y?: number; rot?: number; glow?: number}> = ({x = 70, y = 30, rot = -8, glow = 0.6}) => (
+  <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+    {glow > 0 && <rect x={-70} y={-120} width={140} height={240} rx={40} fill={C.cyan} opacity={0.18 * glow} />}
+    <rect x={-52} y={-96} width={104} height={192} rx={22} fill="#1B1733" stroke={INK} strokeWidth={6} />
+    <rect x={-44} y={-84} width={88} height={168} rx={14} fill="#E9F6FF" />
+    <rect x={-34} y={-60} width={50} height={14} rx={7} fill="#B8C4FF" />
+    <rect x={-14} y={-36} width={50} height={14} rx={7} fill={C.lime} />
+  </g>
+);
+
+/** Sweat drops (Pip body coordinates). */
+export const Sweat: React.FC<{t: number; amount: number}> = ({t, amount}) =>
+  amount > 0.01 ? (
+    <g opacity={clamp(amount * 2)}>
+      {[
+        [150, -150, 0],
+        [-160, -120, 0.4],
+        [175, -60, 0.75],
+      ].map(([x, y, ph], i) => {
+        const p = (((t * 1.3 + ph) % 1) + 1) % 1;
+        return <path key={i} d="M 0 -22 C 12 -4 16 6 0 16 C -16 6 -12 -4 0 -22 Z" transform={`translate(${x} ${y + p * 60}) scale(${1.2 * amount})`} fill="#9FE8FF" stroke={INK} strokeWidth={4} opacity={1 - p} />;
+      })}
+    </g>
+  ) : null;
+
+export type Msg = {
+  from: 'me' | 'them';
+  text: string;
+  /** seconds: when it appears */
+  at: number;
+  /** when it turns into "This message was deleted" */
+  deletedAt?: number;
+};
+
+/** A chat screen on a big phone (generic messenger, not any real app). */
+export const ChatPhone: React.FC<{
+  x: number;
+  y: number;
+  s: number;
+  t: number;
+  name: string;
+  avatar: string;
+  msgs: Msg[];
+  /** "Delivered" under my last message, highlighted while hl > 0 */
+  status?: string;
+  statusHl?: number;
+  typingFrom?: number;
+  typingTo?: number;
+  width?: number;
+  height?: number;
+  rot?: number;
+}> = ({x, y, s, t, name, avatar, msgs, status, statusHl = 0, typingFrom, typingTo, width = 760, height = 900, rot = 0}) => {
+  if (s <= 0.001) return null;
+  const shown = msgs.filter((m) => t >= m.at);
+  const typing = typingFrom !== undefined && t >= typingFrom && (typingTo === undefined || t < typingTo);
+  const lastMine = [...shown].reverse().find((m) => m.from === 'me');
+  return (
+    <div style={{position: 'absolute', left: x, top: y, width, height, transform: `translate(-50%, -50%) scale(${s}) rotate(${rot}deg)`, opacity: clamp(s * 2)}}>
+      <div style={{position: 'absolute', inset: 0, borderRadius: 70, background: '#15122B', boxShadow: '0 40px 120px rgba(0,0,0,0.55), 0 0 0 6px #2E2A55'}} />
+      <div style={{position: 'absolute', inset: 18, borderRadius: 54, overflow: 'hidden', background: '#ECE9F7', display: 'flex', flexDirection: 'column'}}>
+        <div style={{height: 132, flex: '0 0 132px', background: '#5B4BD6', display: 'flex', alignItems: 'center', gap: 22, padding: '30px 30px 0'}}>
+          <div style={{fontFamily: FONT_DISPLAY, fontSize: 44, color: '#fff'}}>‹</div>
+          <div style={{width: 72, height: 72, borderRadius: 99, background: C.yellow, display: 'grid', placeItems: 'center', fontFamily: `${FONT_DISPLAY}, ${EMOJI}`, fontSize: 40}}>{avatar}</div>
+          <div>
+            <div style={{fontFamily: FONT_HEAD, fontWeight: 800, fontSize: 38, color: '#fff', lineHeight: 1.05}}>{name}</div>
+            <div style={{fontFamily: FONT_HEAD, fontWeight: 600, fontSize: 24, color: 'rgba(255,255,255,0.8)'}}>{typing ? 'typing…' : 'online'}</div>
+          </div>
+        </div>
+        <div style={{flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', gap: 14, padding: '20px 26px 30px'}}>
+          {shown.slice(-6).map((m, i) => {
+            const pop = clamp((t - m.at) / 0.18);
+            const del = m.deletedAt !== undefined && t >= m.deletedAt;
+            const mine = m.from === 'me';
+            return (
+              <div key={`${m.at}-${i}`} style={{alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '82%', transform: `scale(${mix(0.6, 1, pop)})`, transformOrigin: mine ? '100% 100%' : '0% 100%', opacity: pop}}>
+                <div
+                  style={{
+                    background: del ? '#DCD8EC' : mine ? '#7B6CF6' : '#fff',
+                    color: del ? '#7A7596' : mine ? '#fff' : '#1E1A3A',
+                    fontFamily: `${FONT_HEAD}, ${EMOJI}`,
+                    fontWeight: 600,
+                    fontStyle: del ? 'italic' : 'normal',
+                    fontSize: 44,
+                    lineHeight: 1.18,
+                    padding: '18px 26px',
+                    borderRadius: 34,
+                    borderBottomRightRadius: mine ? 10 : 34,
+                    borderBottomLeftRadius: mine ? 34 : 10,
+                    boxShadow: '0 4px 14px rgba(40,30,90,0.12)',
+                  }}
+                >
+                  {del ? '🚫 This message was deleted' : m.text}
+                </div>
+                {status && m === lastMine && (
+                  <div style={{textAlign: 'right', marginTop: 6, fontFamily: FONT_HEAD, fontWeight: 800, fontSize: 26, color: statusHl > 0.01 ? '#E0336F' : '#8A84A8', transform: `scale(${1 + statusHl * 0.25})`, transformOrigin: '100% 0'}}>
+                    {status}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          {typing && (
+            <div style={{alignSelf: 'flex-start', background: '#fff', borderRadius: 30, padding: '20px 26px', display: 'flex', gap: 10}}>
+              {[0, 1, 2].map((k) => (
+                <div key={k} style={{width: 16, height: 16, borderRadius: 99, background: '#8A84A8', transform: `translateY(${Math.sin(t * 10 - k) * 5}px)`}} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/** One big answer option: a lettered card. */
+export const ChoiceCard: React.FC<{x: number; y: number; s: number; letter: string; text: string; color: string; pick?: number; dim?: number; rot?: number; width?: number}> = ({x, y, s, letter, text, color, pick = 0, dim = 0, rot = 0, width = 900}) =>
+  s > 0.001 ? (
+    <div style={{position: 'absolute', left: x, top: y, width, transform: `translate(-50%, -50%) scale(${s * (1 + pick * 0.06)}) rotate(${rot}deg)`, opacity: clamp(s * 2) * (1 - dim * 0.65), display: 'flex', alignItems: 'center', gap: 28, padding: '26px 34px', borderRadius: 44, background: color, border: '9px solid #120C33', boxShadow: `0 20px 60px ${color}55${pick > 0 ? `, 0 0 0 ${pick * 10}px #fff` : ''}`}}>
+      <div style={{width: 120, height: 120, flex: '0 0 120px', borderRadius: 999, background: '#120C33', color, display: 'grid', placeItems: 'center', fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 84}}>{letter}</div>
+      <div style={{fontFamily: `${FONT_DISPLAY}, ${EMOJI}`, fontWeight: 700, fontSize: 60, lineHeight: 1.05, color: '#120C33'}}>{text}</div>
+    </div>
+  ) : null;
