@@ -260,3 +260,95 @@ export const ChoiceCard: React.FC<{x: number; y: number; s: number; letter: stri
       <div style={{fontFamily: `${FONT_DISPLAY}, ${EMOJI}`, fontWeight: 700, fontSize: 60, lineHeight: 1.05, color: '#120C33'}}>{text}</div>
     </div>
   ) : null;
+
+/* ---------- Scene panel: a framed real-world moment above Pip's desk ---------- */
+
+/** A rounded "story" frame with an SVG scene inside (viewBox 0 0 w h). */
+export const ScenePanel: React.FC<{x: number; y: number; s: number; w?: number; h?: number; label?: string; labelColor?: string; children: React.ReactNode}> = ({x, y, s, w = 900, h = 760, label, labelColor = C.yellow, children}) =>
+  s > 0.001 ? (
+    <div style={{position: 'absolute', left: x, top: y, width: w, height: h, transform: `translate(-50%, -50%) scale(${s})`, opacity: clamp(s * 2)}}>
+      <div style={{position: 'absolute', inset: 0, borderRadius: 50, overflow: 'hidden', border: '9px solid #120C33', boxShadow: '0 40px 120px rgba(0,0,0,0.55)', background: '#9ED8FF'}}>
+        <svg width={w - 18} height={h - 18} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid slice" style={{display: 'block'}}>
+          {children}
+        </svg>
+      </div>
+      {label && (
+        <div style={{position: 'absolute', left: 28, top: -26, fontFamily: `${FONT_HEAD}, ${EMOJI}`, fontWeight: 800, fontSize: 32, letterSpacing: 3, color: INK, background: labelColor, padding: '8px 22px 9px', borderRadius: 999, border: '5px solid #120C33', whiteSpace: 'nowrap'}}>{label}</div>
+      )}
+    </div>
+  ) : null;
+
+/** Afternoon street: sky, shopfronts, lamp post, tree, pavement. For a 900x760 scene. */
+export const StreetBG: React.FC<{t: number}> = ({t}) => (
+  <g>
+    <defs>
+      <linearGradient id="st-sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#7CC8FF" />
+        <stop offset="1" stopColor="#FFE2B8" />
+      </linearGradient>
+    </defs>
+    <rect x={-400} y={0} width={1700} height={760} fill="url(#st-sky)" />
+    {[0, 1].map((k) => (
+      <g key={k} transform={`translate(${((t * 12 + k * 520) % 1300) - 300} ${60 + k * 50})`} opacity={0.9}>
+        <ellipse cx={0} cy={0} rx={70} ry={26} fill="#fff" />
+        <ellipse cx={40} cy={-14} rx={46} ry={26} fill="#fff" />
+      </g>
+    ))}
+    {/* shopfronts */}
+    {[
+      {x: -300, w: 260, h: 380, c: '#F2A65A', aw: '#E4572E'},
+      {x: -40, w: 300, h: 430, c: '#7DB9B6', aw: '#2E6F95'},
+      {x: 260, w: 240, h: 360, c: '#F6D07A', aw: '#C8553D'},
+      {x: 500, w: 300, h: 420, c: '#B79CED', aw: '#6A4C93'},
+      {x: 800, w: 260, h: 390, c: '#9BD39B', aw: '#3E8E41'},
+      {x: 1060, w: 280, h: 400, c: '#F2A65A', aw: '#E4572E'},
+    ].map((b, i) => (
+      <g key={i}>
+        <rect x={b.x} y={600 - b.h} width={b.w} height={b.h} fill={b.c} stroke="#120C33" strokeWidth={5} />
+        {[0, 1].map((r) =>
+          [0, 1, 2].map((cc) => <rect key={`${r}${cc}`} x={b.x + 22 + cc * ((b.w - 44) / 3)} y={600 - b.h + 26 + r * 70} width={(b.w - 44) / 3 - 14} height={46} rx={6} fill="#FFF6D8" opacity={0.85} />),
+        )}
+        {Array.from({length: 6}, (_, k) => (
+          <path key={k} d={`M ${b.x + (k * b.w) / 6} 470 h ${b.w / 6} v 30 q ${-b.w / 12} 18 ${-b.w / 6} 0 z`} fill={k % 2 ? '#fff' : b.aw} stroke="#120C33" strokeWidth={3} />
+        ))}
+        <rect x={b.x + 20} y={512} width={b.w - 40} height={88} rx={6} fill="#CDEBFF" stroke="#120C33" strokeWidth={4} />
+      </g>
+    ))}
+    {/* tree + lamp post */}
+    <rect x={150} y={470} width={22} height={140} fill="#7A4E33" />
+    <circle cx={161} cy={450} r={62} fill="#5DBB63" stroke="#120C33" strokeWidth={5} />
+    <rect x={690} y={360} width={12} height={250} fill="#2B2747" />
+    <rect x={672} y={340} width={48} height={32} rx={10} fill="#FFE08A" stroke="#120C33" strokeWidth={4} />
+    {/* pavement */}
+    <rect x={-400} y={600} width={1700} height={160} fill="#D9D4E8" />
+    {Array.from({length: 12}, (_, k) => (
+      <rect key={k} x={-400 + k * 150} y={600} width={4} height={160} fill="#B9B2D0" />
+    ))}
+    <rect x={-400} y={600} width={1700} height={8} fill="#B9B2D0" />
+  </g>
+);
+
+/** A comic speech bubble (SVG). tail: which way the tail points (-1 left-down, 1 right-down). */
+export const Bubble: React.FC<{x: number; y: number; s: number; text: string; tail?: -1 | 1; size?: number; color?: string}> = ({x, y, s, text, tail = -1, size = 34, color = '#fff'}) => {
+  if (s <= 0.001) return null;
+  const w = Math.max(120, text.length * size * 0.55 + 50);
+  const h = size * 1.9;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`} opacity={clamp(s * 2)}>
+      <path d={`M ${tail * 20} ${h / 2 - 4} L ${tail * 50} ${h / 2 + 36} L ${tail * 60} ${h / 2 - 4} Z`} fill={color} stroke="#120C33" strokeWidth={5} strokeLinejoin="round" />
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={h / 2} fill={color} stroke="#120C33" strokeWidth={5} />
+      <rect x={tail * 18 - 2} y={h / 2 - 12} width={46} height={12} fill={color} transform={tail < 0 ? 'translate(-42 0)' : undefined} />
+      <text x={0} y={size * 0.36} textAnchor="middle" fontFamily={`${FONT_HEAD}, ${EMOJI}`} fontWeight={800} fontSize={size} fill="#120C33">
+        {text}
+      </text>
+    </g>
+  );
+};
+
+/** A gold coin. */
+export const Coin: React.FC<{x: number; y: number; r?: number; spin?: number}> = ({x, y, r = 26, spin = 0}) => (
+  <g transform={`translate(${x} ${y}) scale(${Math.max(0.15, Math.abs(Math.cos(spin)))} 1)`}>
+    <circle r={r} fill="#FFD84D" stroke="#120C33" strokeWidth={5} />
+    <circle r={r * 0.65} fill="none" stroke="#C99A1A" strokeWidth={4} />
+  </g>
+);

@@ -73,7 +73,24 @@ const BODY_RX = 190;
 const BODY_RY = 205;
 const GROUND = 238; // local y of the ground line
 
-const COL = {
+export type PipPalette = {
+  bodyHi: string;
+  body: string;
+  bodyLo: string;
+  limb: string;
+  foot: string;
+  ink: string;
+  mouth: string;
+  tongue: string;
+  brow: string;
+  antenna: string;
+  bulb: string;
+  belly: string;
+  lid: string;
+};
+
+/** Pip's own colours. Other characters in Pip's world reuse the body with a different palette. */
+export const PIP_COLORS: PipPalette = {
   bodyHi: '#FFC56E',
   body: '#FF9433',
   bodyLo: '#E4541A',
@@ -85,6 +102,8 @@ const COL = {
   brow: '#7A2C0C',
   antenna: '#E8691F',
   bulb: '#45E9FF',
+  belly: '#FFDDB0',
+  lid: '#FFA244',
 };
 
 function blinkAmount(t: number) {
@@ -103,7 +122,8 @@ const Arm: React.FC<{
   hand: [number, number];
   fingers: number;
   t: number;
-}> = ({side, hand, fingers, t}) => {
+  col: PipPalette;
+}> = ({side, hand, fingers, t, col: COL}) => {
   const sx = side * 150;
   const sy = 40;
   const [hx, hy] = hand;
@@ -155,7 +175,8 @@ const Eye: React.FC<{
   happy: number;
   lidColor: string;
   blank?: boolean;
-}> = ({id, cx, cy, lookX, lookY, lid, happy, lidColor, blank = false}) => {
+  col: PipPalette;
+}> = ({id, cx, cy, lookX, lookY, lid, happy, lidColor, blank = false, col: COL}) => {
   const rx = 50;
   const ry = 60;
   const lidY = -ry - 4 + Math.min(1, lid) * (2 * ry + 8);
@@ -224,7 +245,12 @@ export const Pip: React.FC<{
   holding?: React.ReactNode;
   /** Draw the eye whites only, so live pupils can be layered on top (website). */
   blankEyes?: boolean;
-}> = ({pose: partial, t, id = 'pip', holding, blankEyes = false}) => {
+  /** Recolour the body (other characters in Pip's world). */
+  palette?: Partial<PipPalette>;
+  /** Draw the antenna (Pip's signature); other characters have none. */
+  antenna?: boolean;
+}> = ({pose: partial, t, id = 'pip', holding, blankEyes = false, palette, antenna = true}) => {
+  const COL: PipPalette = palette ? {...PIP_COLORS, ...palette} : PIP_COLORS;
   const p: PipPose = {...PIP_REST, ...partial};
   const breathe = Math.sin(t * Math.PI * 0.9) * 0.012;
   const sq = p.squash + breathe + p.talk * 0.025;
@@ -308,6 +334,7 @@ export const Pip: React.FC<{
           {/* squash & stretch anchored at the bottom of the body */}
           <g transform={`translate(0 ${BODY_RY}) scale(${sx} ${sy}) translate(0 ${-BODY_RY})`}>
             {/* antenna */}
+            {antenna && (<>
             <path
               d={`M 0 -190 Q ${tipX * 0.35} -262 ${tipX} ${tipY}`}
               stroke={COL.antenna}
@@ -318,11 +345,12 @@ export const Pip: React.FC<{
             <circle cx={tipX} cy={tipY} r={44} fill={COL.bulb} opacity={0.18 + glow * 0.5} filter={`url(#${id}-glow)`} />
             <circle cx={tipX} cy={tipY} r={21} fill={`url(#${id}-bulb)`} />
             <circle cx={tipX - 6} cy={tipY - 7} r={6} fill="#fff" opacity={0.9} />
+            </>)}
 
             {/* body */}
             <ellipse cx={0} cy={0} rx={BODY_RX} ry={BODY_RY} fill={`url(#${id}-body)`} />
             <g clipPath={`url(#${id}-bodyclip)`}>
-              <ellipse cx={0} cy={100} rx={128} ry={96} fill="#FFDDB0" opacity={0.42} filter={`url(#${id}-soft)`} />
+              <ellipse cx={0} cy={100} rx={128} ry={96} fill={COL.belly} opacity={0.42} filter={`url(#${id}-soft)`} />
               <ellipse cx={0} cy={0} rx={BODY_RX} ry={BODY_RY} fill={`url(#${id}-rim)`} />
               <ellipse
                 cx={-78}
@@ -345,8 +373,8 @@ export const Pip: React.FC<{
             <ellipse cx={122} cy={24} rx={32} ry={18} fill="#FF4F8B" opacity={0.12 + p.blush * 0.5} filter={`url(#${id}-soft)`} />
 
             {/* eyes */}
-            <Eye id={`${id}-eL`} cx={-72} cy={-48} lookX={p.lookX} lookY={p.lookY} lid={lid} happy={p.happyEyes} lidColor="#FFA244" blank={blankEyes} />
-            <Eye id={`${id}-eR`} cx={72} cy={-48} lookX={p.lookX} lookY={p.lookY} lid={lid} happy={p.happyEyes} lidColor="#FF9A3C" blank={blankEyes} />
+            <Eye id={`${id}-eL`} cx={-72} cy={-48} lookX={p.lookX} lookY={p.lookY} lid={lid} happy={p.happyEyes} lidColor={COL.lid} blank={blankEyes} col={COL} />
+            <Eye id={`${id}-eR`} cx={72} cy={-48} lookX={p.lookX} lookY={p.lookY} lid={lid} happy={p.happyEyes} lidColor={COL.lid} blank={blankEyes} col={COL} />
 
             {/* brows */}
             <rect
@@ -398,8 +426,8 @@ export const Pip: React.FC<{
 
           {holding}
           {/* arms in front of the body */}
-          <Arm side={-1} hand={p.handL} fingers={p.fingers} t={t} />
-          <Arm side={1} hand={p.handR} fingers={p.fingers} t={t + 0.13} />
+          <Arm side={-1} hand={p.handL} fingers={p.fingers} t={t} col={COL} />
+          <Arm side={1} hand={p.handR} fingers={p.fingers} t={t + 0.13} col={COL} />
         </g>
       </g>
     </g>
