@@ -352,3 +352,67 @@ export const Coin: React.FC<{x: number; y: number; r?: number; spin?: number}> =
     <circle r={r * 0.65} fill="none" stroke="#C99A1A" strokeWidth={4} />
   </g>
 );
+
+/* ---------- Classroom (900x760 scene) ---------- */
+
+/** Classroom wall, window, clock and chalkboard. `board` is the chalk text. */
+export const ClassroomBG: React.FC<{t: number; board?: string[]}> = ({t, board = ['2x + 5 = ?', 'MONDAY 😩']}) => {
+  const ang = (t * 6) % 360;
+  return (
+    <g>
+      <rect x={-400} y={0} width={1700} height={760} fill="#EFE2C2" />
+      <rect x={-400} y={430} width={1700} height={200} fill="#E2CFA6" />
+      <rect x={-400} y={426} width={1700} height={10} fill="#C9B07E" />
+      {/* window */}
+      <g>
+        <rect x={20} y={70} width={170} height={250} rx={10} fill="#9ED8FF" stroke="#7A4E33" strokeWidth={12} />
+        <circle cx={150} cy={120} r={26} fill="#FFE66B" />
+        <ellipse cx={80} cy={200} rx={50} ry={18} fill="#fff" opacity={0.9} />
+        <rect x={20} y={192} width={170} height={8} fill="#7A4E33" />
+        <rect x={101} y={70} width={8} height={250} fill="#7A4E33" />
+      </g>
+      {/* chalkboard */}
+      <g>
+        <rect x={230} y={50} width={640} height={300} rx={12} fill="#2F5D4A" stroke="#7A4E33" strokeWidth={16} />
+        <rect x={250} y={340} width={600} height={14} rx={6} fill="#9A6644" />
+        <rect x={300} y={330} width={40} height={10} rx={4} fill="#fff" />
+        {board.map((line, i) => (
+          <text key={i} x={550} y={168 + i * 82} textAnchor="middle" fontFamily={`${FONT_DISPLAY}, ${EMOJI}`} fontWeight={600} fontSize={62} fill="#F4F1E8" opacity={0.92}>
+            {line}
+          </text>
+        ))}
+        <path d="M 270 300 q 30 -30 60 0 t 60 0" stroke="#F4F1E8" strokeWidth={5} fill="none" opacity={0.6} />
+      </g>
+      {/* clock */}
+      <g transform="translate(-60 120)">
+        <circle r={44} fill="#fff" stroke="#120C33" strokeWidth={6} />
+        <line x1={0} y1={0} x2={0} y2={-26} stroke="#120C33" strokeWidth={6} strokeLinecap="round" transform={`rotate(${ang / 12})`} />
+        <line x1={0} y1={0} x2={0} y2={-34} stroke={C.red} strokeWidth={4} strokeLinecap="round" transform={`rotate(${ang})`} />
+      </g>
+      {/* floor */}
+      <rect x={-400} y={630} width={1700} height={130} fill="#B98A5E" />
+      <rect x={-400} y={630} width={1700} height={8} fill="#9A6E46" />
+    </g>
+  );
+};
+
+/** A school desk seen from the front (draw AFTER the seated character). (x, y) = middle of the desk top. */
+export const SchoolDesk: React.FC<{x: number; y: number; w?: number}> = ({x, y, w = 220}) => (
+  <g transform={`translate(${x} ${y})`}>
+    <rect x={-w / 2 + 14} y={10} width={10} height={130} fill="#5A4636" />
+    <rect x={w / 2 - 24} y={10} width={10} height={130} fill="#5A4636" />
+    <rect x={-w / 2 + 6} y={8} width={w - 12} height={80} rx={6} fill="#C98F5A" stroke="#120C33" strokeWidth={5} />
+    <rect x={-w / 2} y={-8} width={w} height={22} rx={8} fill="#E0A96D" stroke="#120C33" strokeWidth={5} />
+  </g>
+);
+
+/** Round glasses (Pip body coordinates, over the eyes at ±72, -48). */
+export const Glasses: React.FC<{color?: string}> = ({color = '#120C33'}) => (
+  <g>
+    <circle cx={-72} cy={-48} r={68} fill="none" stroke={color} strokeWidth={12} />
+    <circle cx={72} cy={-48} r={68} fill="none" stroke={color} strokeWidth={12} />
+    <path d="M -10 -58 Q 0 -70 10 -58" stroke={color} strokeWidth={10} fill="none" />
+    <circle cx={-72} cy={-48} r={62} fill="#fff" opacity={0.12} />
+    <circle cx={72} cy={-48} r={62} fill="#fff" opacity={0.12} />
+  </g>
+);

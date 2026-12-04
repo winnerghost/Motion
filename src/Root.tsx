@@ -25,6 +25,7 @@ import {Experiment03, EXP03_DURATION} from './episodes/exp03/Episode';
 import {Experiment04, EXP04_DURATION} from './episodes/exp04/Episode';
 import {WhatWouldYouDo01, WWYD01_DURATION} from './episodes/wwyd01/Episode';
 import {WhatWouldYouDo02, WWYD02_DURATION} from './episodes/wwyd02/Episode';
+import {WhatWouldYouDo03, WWYD03_DURATION} from './episodes/wwyd03/Episode';
 import {loadFonts} from './lib/theme';
 import {FPS, W, H} from './lib/anim';
 
@@ -38,6 +39,8 @@ export const Root: React.FC = () => (
     <Composition id="EP004-recorded-voice" component={Episode004} durationInFrames={EP004_DURATION} fps={FPS} width={W} height={H} />
     <Composition id="EP005-no-head-reply" component={Episode005} durationInFrames={EP005_DURATION} fps={FPS} width={W} height={H} />
     <Composition id="EP006-bananas" component={Episode006} durationInFrames={EP006_DURATION} fps={FPS} width={W} height={H} />
+    <Composition id="WWYD03-teacher" component={WhatWouldYouDo03} durationInFrames={WWYD03_DURATION} fps={FPS} width={W} height={H} />
+    <Composition id="WWYD03-cover" component={WhatWouldYouDo03} defaultProps={{coverAt: 5.0}} durationInFrames={1} fps={FPS} width={W} height={H} />
     <Composition id="WWYD02-wave" component={WhatWouldYouDo02} durationInFrames={WWYD02_DURATION} fps={FPS} width={W} height={H} />
     <Composition id="WWYD02-cover" component={WhatWouldYouDo02} defaultProps={{coverAt: 8.9}} durationInFrames={1} fps={FPS} width={W} height={H} />
     <Composition id="WWYD01-wrong-chat" component={WhatWouldYouDo01} durationInFrames={WWYD01_DURATION} fps={FPS} width={W} height={H} />
