@@ -416,3 +416,113 @@ export const Glasses: React.FC<{color?: string}> = ({color = '#120C33'}) => (
     <circle cx={72} cy={-48} r={62} fill="#fff" opacity={0.12} />
   </g>
 );
+
+/* ---------- Kitchen (900x760 scene) ---------- */
+
+/** A cake on a plate. slices 0..1 = how much is left (1 whole, ~0.15 one slice, 0 crumbs). */
+export const Cake: React.FC<{x: number; y: number; s?: number; left?: number}> = ({x, y, s = 1, left = 1}) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <ellipse cx={0} cy={6} rx={92} ry={20} fill="#fff" stroke="#120C33" strokeWidth={5} />
+    {left > 0.5 && (
+      <g>
+        <rect x={-70} y={-78} width={140} height={78} rx={10} fill="#FF8FB8" stroke="#120C33" strokeWidth={5} />
+        <rect x={-70} y={-48} width={140} height={14} fill="#FFF2D6" />
+        <path d="M -70 -70 q 12 18 24 0 q 12 18 24 0 q 12 18 24 0 q 12 18 24 0 q 12 18 24 0 q 12 18 22 0 v -10 h -140 z" fill="#FFF2D6" stroke="#120C33" strokeWidth={4} />
+        <circle cx={0} cy={-92} r={13} fill={C.red} stroke="#120C33" strokeWidth={4} />
+      </g>
+    )}
+    {left > 0.05 && left <= 0.5 && (
+      <g>
+        <path d="M -40 0 L 40 0 L 30 -64 Z" fill="#FF8FB8" stroke="#120C33" strokeWidth={5} strokeLinejoin="round" />
+        <path d="M -24 -20 L 34 -20" stroke="#FFF2D6" strokeWidth={10} />
+        <circle cx={30} cy={-74} r={10} fill={C.red} stroke="#120C33" strokeWidth={4} />
+      </g>
+    )}
+    {left <= 0.05 &&
+      [-40, -18, 6, 26, 44].map((cx, i) => <circle key={i} cx={cx} cy={-2 - (i % 2) * 6} r={5} fill="#C98F5A" />)}
+  </g>
+);
+
+/** Kitchen: tiled wall, window, cabinets, counter, fridge (door opens with `fridgeOpen` 0..1). */
+export const KitchenBG: React.FC<{t: number; fridgeOpen?: number; slice?: boolean}> = ({t, fridgeOpen = 0, slice = true}) => (
+  <g>
+    <rect x={-400} y={0} width={1700} height={760} fill="#DDF3EA" />
+    {Array.from({length: 18}, (_, i) =>
+      Array.from({length: 4}, (_, j) => <rect key={`${i}-${j}`} x={240 + i * 40} y={300 + j * 40} width={38} height={38} fill="#fff" opacity={0.5} />),
+    )}
+    {/* window */}
+    <rect x={560} y={60} width={220} height={200} rx={10} fill="#9ED8FF" stroke="#7A4E33" strokeWidth={12} />
+    <circle cx={720} cy={110} r={24} fill="#FFE66B" />
+    <rect x={664} y={60} width={10} height={200} fill="#7A4E33" />
+    <path d={`M 560 60 q 30 ${90 + Math.sin(t) * 4} 0 200`} fill="#FF8FB8" opacity={0.85} />
+    <path d={`M 780 60 q -30 ${90 + Math.sin(t + 1) * 4} 0 200`} fill="#FF8FB8" opacity={0.85} />
+    {/* upper cabinets */}
+    <rect x={250} y={40} width={280} height={170} rx={10} fill="#E0A96D" stroke="#120C33" strokeWidth={5} />
+    <line x1={390} y1={40} x2={390} y2={210} stroke="#120C33" strokeWidth={4} />
+    <circle cx={375} cy={180} r={7} fill="#120C33" />
+    <circle cx={405} cy={180} r={7} fill="#120C33" />
+    <rect x={810} y={40} width={200} height={170} rx={10} fill="#E0A96D" stroke="#120C33" strokeWidth={5} />
+    {/* counter */}
+    <rect x={240} y={470} width={1000} height={290} fill="#C98F5A" stroke="#120C33" strokeWidth={5} />
+    <rect x={230} y={455} width={1020} height={26} rx={8} fill="#F2EBDD" stroke="#120C33" strokeWidth={5} />
+    {[0, 1, 2, 3].map((k) => (
+      <g key={k}>
+        <rect x={262 + k * 170} y={500} width={150} height={230} rx={8} fill="#D9A06A" stroke="#120C33" strokeWidth={4} />
+        <circle cx={262 + k * 170 + 130} cy={560} r={7} fill="#120C33" />
+      </g>
+    ))}
+    {/* fridge */}
+    <g>
+      <rect x={20} y={130} width={210} height={580} rx={22} fill="#F4F6FF" stroke="#120C33" strokeWidth={6} />
+      {fridgeOpen > 0.02 && (
+        <g>
+          <rect x={30} y={140} width={190} height={560} rx={16} fill="#FFFBE0" />
+          <rect x={30} y={300} width={190} height={8} fill="#C9D6F0" />
+          <rect x={30} y={470} width={190} height={8} fill="#C9D6F0" />
+          {slice && <Cake x={125} y={296} s={0.75} left={0.2} />}
+          <rect x={60} y={420} width={40} height={50} rx={8} fill="#9FE8FF" />
+          <rect x={140} y={430} width={50} height={40} rx={8} fill={C.lime} />
+        </g>
+      )}
+      {/* the door swings open towards us (squashes horizontally) */}
+      <g transform={`translate(230 0) scale(${1 - 1.6 * fridgeOpen} 1) translate(-230 0)`}>
+        <rect x={20} y={130} width={210} height={580} rx={22} fill="#F4F6FF" stroke="#120C33" strokeWidth={6} />
+        <line x1={20} y1={330} x2={230} y2={330} stroke="#120C33" strokeWidth={5} />
+        <rect x={190} y={200} width={14} height={90} rx={7} fill="#B9C2E0" stroke="#120C33" strokeWidth={4} />
+        <rect x={190} y={380} width={14} height={110} rx={7} fill="#B9C2E0" stroke="#120C33" strokeWidth={4} />
+        <circle cx={70} cy={190} r={16} fill={C.yellow} stroke="#120C33" strokeWidth={4} />
+        <rect x={100} y={176} width={40} height={30} rx={6} fill={C.pink} stroke="#120C33" strokeWidth={4} />
+      </g>
+    </g>
+    {/* floor */}
+    <rect x={-400} y={710} width={1700} height={60} fill="#B98A5E" />
+  </g>
+);
+
+/** Mom's hair bun and apron (Pip body coordinates; pass as `holding`). */
+export const MomLook: React.FC<{hair?: string; apron?: string}> = ({hair = '#5A2E86', apron = '#FFF4E0'}) => (
+  <g>
+    <circle cx={0} cy={-226} r={52} fill={hair} stroke="#120C33" strokeWidth={8} />
+    <path d="M -150 -150 Q 0 -250 150 -150 Q 120 -190 0 -205 Q -120 -190 -150 -150 Z" fill={hair} />
+    <path d="M -110 70 L 110 70 L 130 200 Q 0 225 -130 200 Z" fill={apron} stroke="#120C33" strokeWidth={7} strokeLinejoin="round" />
+    <path d="M -60 120 h 120 v 50 h -120 z" fill="none" stroke={C.pink} strokeWidth={6} />
+  </g>
+);
+
+/** Crumbs around the mouth (Pip body coordinates). */
+export const Crumbs: React.FC<{amount?: number}> = ({amount = 1}) =>
+  amount > 0.01 ? (
+    <g opacity={amount}>
+      {[
+        [-62, 70, 9],
+        [-40, 92, 7],
+        [58, 74, 8],
+        [72, 96, 6],
+        [-8, 112, 7],
+        [30, 104, 5],
+      ].map(([x, y, r], i) => (
+        <circle key={i} cx={x} cy={y} r={r} fill="#C98F5A" stroke="#7A4E33" strokeWidth={2} />
+      ))}
+      <path d="M -30 84 q 30 16 60 0" stroke="#FF8FB8" strokeWidth={10} strokeLinecap="round" fill="none" opacity={0.8} />
+    </g>
+  ) : null;
